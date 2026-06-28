@@ -106,6 +106,41 @@ func TestRouterMethod(t *testing.T) {
 	assert.Equal(t, "called", w.Body.String())
 }
 
+func TestRouterGoogleAIPCustomVerbRoutes(t *testing.T) {
+	router := New()
+
+	router.POST("/users:batchGet", func(c *Context) {
+		assert.Equal(t, "/users:batchGet", c.FullPath())
+		c.String(http.StatusOK, "batch-get")
+	})
+	router.POST("/users:batchCreate", func(c *Context) {
+		assert.Equal(t, "/users:batchCreate", c.FullPath())
+		c.String(http.StatusOK, "batch-create")
+	})
+
+	w := PerformRequest(router, http.MethodPost, "/users:batchGet")
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, "batch-get", w.Body.String())
+
+	w = PerformRequest(router, http.MethodPost, "/users:batchCreate")
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, "batch-create", w.Body.String())
+}
+
+func TestRouterGoogleAIPCustomVerbAfterParam(t *testing.T) {
+	router := New()
+
+	router.POST("/customers/:customer_id:mutate", func(c *Context) {
+		assert.Equal(t, "/customers/:customer_id:mutate", c.FullPath())
+		assert.Equal(t, "123", c.Param("customer_id"))
+		c.String(http.StatusOK, "mutate")
+	})
+
+	w := PerformRequest(router, http.MethodPost, "/customers/123:mutate")
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, "mutate", w.Body.String())
+}
+
 func TestRouterGroupRouteOK(t *testing.T) {
 	testRouteOK(http.MethodGet, t)
 	testRouteOK(http.MethodPost, t)
